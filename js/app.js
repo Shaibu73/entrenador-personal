@@ -20,7 +20,7 @@
   const aviso = document.getElementById("aviso");
 
   // Tus cardios habituales van primero
-  const VERSION_APP = "1.1.0"; // súbela junto a VERSION en sw.js al publicar cambios
+  const VERSION_APP = "1.2.0"; // súbela junto a VERSION en sw.js al publicar cambios
 
   const TIPOS_CARDIO = ["Bicicleta", "Cinta", "Spinning", "Elíptica", "Remo", "Escaladora", "Otro"];
 

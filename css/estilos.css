@@ -3,16 +3,16 @@
    ========================================================= */
 
 :root {
-  --fondo: #0f1216;
-  --tarjeta: #181c22;
-  --tarjeta-2: #20252d;
-  --borde: #2a3039;
-  --texto: #eef1f5;
-  --suave: #9aa4b2;
-  --acento: #4ade80;
-  --acento-texto: #06210f;
-  --aviso: #fbbf24;
-  --peligro: #f87171;
+  --fondo: #1e2023;
+  --tarjeta: #282b2f;
+  --tarjeta-2: #33363b;
+  --borde: #44484e;
+  --texto: #ecebe8;
+  --suave: #a7a9ad;
+  --acento: #d9783f;
+  --acento-texto: #24130a;
+  --aviso: #d6b25e;
+  --peligro: #e06b63;
   --radio: 16px;
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
@@ -96,7 +96,7 @@ h3 { font-size: 1rem; margin: 20px 0 6px; color: var(--acento); }
   margin: 12px 0 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: rgba(251, 191, 36, 0.12);
+  background: rgba(214, 178, 94, 0.13);
   color: var(--aviso);
   font-size: 0.95rem;
 }
@@ -170,24 +170,24 @@ em { font-style: normal; color: var(--aviso); font-weight: 600; }
 .hoy-subir .icono { background: var(--acento); color: var(--acento-texto); }
 .hoy-subir strong { color: var(--acento); }
 .hoy-bajar { border-color: var(--aviso); }
-.hoy-bajar .icono { background: var(--aviso); color: #231700; }
+.hoy-bajar .icono { background: var(--aviso); color: #221a08; }
 .hoy-bajar strong { color: var(--aviso); }
-.hoy-descarga { border-color: #60a5fa; }
-.hoy-descarga .icono { background: #60a5fa; color: #06172e; }
-.hoy-descarga strong { color: #60a5fa; }
+.hoy-descarga { border-color: #8aa9c4; }
+.hoy-descarga .icono { background: #8aa9c4; color: #111c26; }
+.hoy-descarga strong { color: #8aa9c4; }
 .aviso-ejercicio {
   margin: 0 0 10px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: rgba(251, 191, 36, 0.12);
+  background: rgba(214, 178, 94, 0.13);
   color: var(--aviso);
   font-size: 0.92rem;
 }
 .boton.info.molestia { color: var(--suave); }
-.boton.info.molestia.activa { color: #231700; background: var(--aviso); border-color: var(--aviso); }
+.boton.info.molestia.activa { color: #221a08; background: var(--aviso); border-color: var(--aviso); }
 
-.descarga-tarjeta { border-color: #60a5fa; }
-.descarga-tarjeta .etiqueta { color: #60a5fa; }
+.descarga-tarjeta { border-color: #8aa9c4; }
+.descarga-tarjeta .etiqueta { color: #8aa9c4; }
 .descarga-tarjeta h2 { margin: 4px 0 6px; }
 
 .hoja.hoja-corta { min-height: 0; position: absolute; bottom: 0; left: 0; right: 0; margin: 0 auto; }
@@ -295,7 +295,7 @@ em { font-style: normal; color: var(--aviso); font-weight: 600; }
   background: var(--tarjeta-2);
   border: 1px solid var(--borde);
 }
-.serie.hecha { border-color: var(--acento); background: rgba(74, 222, 128, 0.08); }
+.serie.hecha { border-color: var(--acento); background: rgba(217, 120, 63, 0.12); }
 .serie .num { font-size: 0.85rem; color: var(--suave); font-weight: 600; }
 .sin-peso { color: var(--suave); font-size: 0.9rem; text-align: center; }
 
@@ -322,7 +322,7 @@ em { font-style: normal; color: var(--aviso); font-weight: 600; }
   text-align: center;
   outline: none;
 }
-.campo input::placeholder { color: #5b6573; font-weight: 500; font-size: 14px; letter-spacing: -0.02em; }
+.campo input::placeholder { color: #74777c; font-weight: 500; font-size: 14px; letter-spacing: -0.02em; }
 .campo input:disabled { color: var(--texto); opacity: 1; -webkit-text-fill-color: var(--texto); }
 .campo span { color: var(--suave); font-size: 0.75rem; }
 .campo:focus-within { border-color: var(--acento); }
@@ -346,7 +346,7 @@ em { font-style: normal; color: var(--aviso); font-weight: 600; }
   position: sticky;
   bottom: 0;
   padding: 10px 0 calc(env(safe-area-inset-bottom) + 6px);
-  background: linear-gradient(to bottom, rgba(15, 18, 22, 0), var(--fondo) 22%);
+  background: linear-gradient(to bottom, rgba(30, 32, 35, 0), var(--fondo) 22%);
 }
 .fila-botones { display: flex; gap: 10px; }
 .fila-botones .boton { margin-top: 8px; }
@@ -400,7 +400,7 @@ em { font-style: normal; color: var(--aviso); font-weight: 600; }
   padding: 10px 12px;
   margin-bottom: 8px;
   border-radius: 12px;
-  background: rgba(74, 222, 128, 0.08);
+  background: rgba(217, 120, 63, 0.12);
   border: 1px solid var(--acento);
   font-weight: 600;
 }
@@ -489,8 +489,8 @@ em { font-style: normal; color: var(--aviso); font-weight: 600; }
   max-width: 520px;
   padding: 12px 16px;
   border-radius: 14px;
-  background: #e8ecf1;
-  color: #10141a;
+  background: #ecebe8;
+  color: #1e2023;
   font-weight: 600;
   text-align: center;
   box-shadow: var(--sombra);
@@ -498,7 +498,7 @@ em { font-style: normal; color: var(--aviso); font-weight: 600; }
 
 /* ---------- Versión y aviso de actualización (Fase 5) ---------- */
 
-.version { margin-top: 10px !important; font-size: 0.75rem; color: #5b6573; }
+.version { margin-top: 10px !important; font-size: 0.75rem; color: #74777c; }
 .actualizar {
   position: fixed;
   left: 50%;
