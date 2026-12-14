@@ -519,3 +519,6 @@ em { font-style: normal; color: var(--aviso); font-weight: 600; }
 }
 .actualizar span { flex: 1; }
 .actualizar .boton.principal { width: auto; margin: 0; min-height: 44px; padding: 8px 16px; }
+.campo.ancho-total { width: 100%; }
+.campo.ancho-total input { text-align: left; font-size: 16px; font-weight: 500; }
+.boton:disabled { opacity: 0.6; }

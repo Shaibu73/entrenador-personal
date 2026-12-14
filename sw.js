@@ -7,7 +7,7 @@
    y la app muestra el aviso "Hay una versión nueva".
    ========================================================= */
 
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const CACHE = `entrenador-${VERSION}`;
 
 const ARCHIVOS = [
@@ -18,6 +18,7 @@ const ARCHIVOS = [
   "js/programa.js",
   "js/almacen.js",
   "js/progresion.js",
+  "js/sincro.js",
   "js/app.js",
   "img/iconos/icono-180.png",
   "img/iconos/icono-192.png",

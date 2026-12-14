@@ -9,6 +9,7 @@
    Fase 4: sugerencia de peso (progresion.js), valoración,
            molestia, estancamiento y descarga
    Fase 5: app instalable y sin conexión (sw.js + manifest.json)
+           y sincronización con Google Sheets (sincro.js + Ajustes)
    ========================================================= */
 
 (function () {
@@ -19,7 +20,7 @@
   const aviso = document.getElementById("aviso");
 
   // Tus cardios habituales van primero
-  const VERSION_APP = "1.0.0"; // súbela junto a VERSION en sw.js al publicar cambios
+  const VERSION_APP = "1.1.0"; // súbela junto a VERSION en sw.js al publicar cambios
 
   const TIPOS_CARDIO = ["Bicicleta", "Cinta", "Spinning", "Elíptica", "Remo", "Escaladora", "Otro"];
 
@@ -294,7 +295,7 @@
     html += `
       <footer class="pie">
         <button class="boton secundario" data-accion="historial">Historial · ${historial.length} entrenamiento${historial.length === 1 ? "" : "s"}</button>
-        <button class="boton enlace" data-accion="reiniciar">${confirmarReinicio ? "Pulsa otra vez para borrar todos los datos" : "Reiniciar datos (pruebas)"}</button>
+        <button class="boton secundario" data-accion="ajustes">Ajustes · <span id="estado-sync">${textoSync()}</span></button>
         <p class="version">Versión ${VERSION_APP}</p>
       </footer>`;
 
@@ -905,7 +906,9 @@
     const s = sesionDe(enCurso.sesionId);
     const historial = Almacen.leerHistorial();
 
+    const idEntreno = Sincro.nuevoId();
     historial.push({
+      id: idEntreno,
       fecha: new Date().toISOString(),
       dia: enCurso.dia,
       sesionId: enCurso.sesionId,
@@ -946,6 +949,8 @@
     }
     Almacen.guardarEstado(estado);
     Almacen.borrarEnCurso();
+    Sincro.encolar(idEntreno);
+    sincronizar();
 
     pantallaInicio();
     mostrarAviso(finDescarga
@@ -1085,8 +1090,9 @@
     }
     confirmarBorrar = null;
     const h = Almacen.leerHistorial();
-    h.splice(i, 1);
+    const [borrado] = h.splice(i, 1);
     Almacen.guardarHistorial(h);
+    if (borrado && borrado.id) { Sincro.encolarBorrado(borrado.id); sincronizar(); }
     pantallaHistorial();
     mostrarAviso("Entrenamiento borrado del historial.");
   }
@@ -1161,11 +1167,11 @@
         if (confirmarReinicio) {
           confirmarReinicio = false;
           Almacen.borrarTodo();
-          pantallaInicio();
-          mostrarAviso("Datos borrados. Vuelves al Día 1.");
+          pantallaAjustes();
+          mostrarAviso("Datos del móvil borrados. Vuelves al Día 1.");
         } else {
           confirmarReinicio = true;
-          pantallaInicio();
+          pantallaAjustes();
         }
         break;
     }
@@ -1216,6 +1222,146 @@
     if (!document.hidden && document.getElementById("descanso")) actualizarDescanso();
   });
 
+  /* ---------------- Sincronización y Ajustes ---------------- */
+
+  function textoSync() {
+    const r = Sincro.resumen();
+    if (!r.configurada) return "☁ sin sincronizar";
+    if (r.error && r.pendientes) return `☁ ${r.pendientes} pendiente${r.pendientes === 1 ? "" : "s"} (error)`;
+    if (r.pendientes) return `☁ ${r.pendientes} pendiente${r.pendientes === 1 ? "" : "s"}`;
+    return "☁ sincronizado";
+  }
+
+  function refrescarSync() {
+    const el = document.getElementById("estado-sync");
+    if (el) el.textContent = textoSync();
+    const panel = document.getElementById("panel-sync");
+    if (panel) panel.innerHTML = htmlEstadoSync();
+  }
+
+  function sincronizar() {
+    Sincro.enviar().then(refrescarSync, refrescarSync);
+  }
+
+  function htmlEstadoSync() {
+    const r = Sincro.resumen();
+    if (!r.configurada) return `<p class="meta">Sin configurar. Tus datos solo están en este móvil.</p>`;
+    const ultima = r.ultima ? `${fechaCorta(r.ultima)} a las ${new Date(r.ultima).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}` : "todavía no";
+    return `
+      <p class="meta">Última sincronización: ${esc(ultima)}<br>
+      Pendientes de enviar: ${r.pendientes}${typeof navigator !== "undefined" && navigator.onLine === false ? " · ahora sin conexión" : ""}</p>
+      ${r.error ? `<p class="aviso-ejercicio">⚠ Último error: ${esc(r.error)}</p>` : ""}`;
+  }
+
+  function pantallaAjustes() {
+    pararDescanso();
+    const r = Sincro.resumen();
+    raiz.innerHTML = `
+      <header class="cabecera">
+        <button class="boton enlace" data-accion="inicio">‹ Inicio</button>
+        <p class="marca">Ajustes</p>
+      </header>
+
+      <section class="tarjeta">
+        <p class="etiqueta">Copia en Google Sheets</p>
+        <h1>Sincronización</h1>
+        <div id="panel-sync">${htmlEstadoSync()}</div>
+
+        <p class="subtitulo">URL de la aplicación web</p>
+        <label class="campo ancho-total">
+          <input type="url" id="sync-url" autocomplete="off" autocapitalize="off" spellcheck="false"
+                 placeholder="https://script.google.com/macros/s/…/exec" value="${esc(r.url)}">
+        </label>
+        <p class="subtitulo">Clave secreta</p>
+        <label class="campo ancho-total">
+          <input type="text" id="sync-clave" autocomplete="off" autocapitalize="off" spellcheck="false"
+                 placeholder="La misma que pusiste en Codigo.gs" value="${esc(r.clave)}">
+        </label>
+        <p class="pista" id="pista" hidden></p>
+        <button class="boton principal" data-accion="sync-guardar">${r.configurada ? "Guardar y probar de nuevo" : "Guardar y probar conexión"}</button>
+        ${r.configurada ? `
+          <button class="boton secundario" data-accion="sync-ahora">Sincronizar ahora</button>
+          <button class="boton secundario" data-accion="sync-recuperar">Recuperar desde Google Sheets</button>
+          <p class="nota">«Recuperar» trae los entrenamientos que estén en la hoja y falten en este móvil (por ejemplo, si cambias de iPhone). No borra nada.</p>
+          <button class="boton enlace centrado peligro" data-accion="sync-desconectar">Desconectar de Google Sheets</button>` : ""}
+      </section>
+
+      <section class="tarjeta">
+        <p class="etiqueta">Datos del móvil</p>
+        <p class="meta">Borra el historial y vuelve al Día 1 en este móvil. Lo que ya esté en Google Sheets no se borra.</p>
+        <button class="boton enlace centrado peligro" data-accion="reiniciar">${confirmarReinicio ? "Pulsa otra vez para borrar los datos del móvil" : "Borrar datos del móvil"}</button>
+      </section>
+      <p class="pie version">Versión ${VERSION_APP}</p>`;
+    arriba();
+  }
+
+  async function conBoton(b, textoEspera, tarea) {
+    const original = b.textContent;
+    b.disabled = true;
+    b.textContent = textoEspera;
+    try { await tarea(); } finally { b.disabled = false; b.textContent = original; }
+  }
+
+  async function syncGuardar(b) {
+    const url = document.getElementById("sync-url").value.trim();
+    const clave = document.getElementById("sync-clave").value.trim();
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) {
+      return mostrarPista("La URL debe empezar por https://script.google.com/ y terminar en /exec.");
+    }
+    if (clave.length < 6) return mostrarPista("La clave debe tener al menos 6 caracteres.");
+    await conBoton(b, "Probando…", async () => {
+      try {
+        await Sincro.probar(url, clave);
+      } catch (e) {
+        return mostrarPista(`No se ha podido conectar: ${e.message}`);
+      }
+      const eraNueva = !Sincro.resumen().configurada;
+      Sincro.configurar(url, clave);
+      if (eraNueva) Sincro.encolarTodo();
+      await Sincro.enviar();
+      pantallaAjustes();
+      mostrarAviso("Conectado con Google Sheets.");
+    });
+  }
+
+  async function syncRecuperar(b) {
+    await conBoton(b, "Recuperando…", async () => {
+      try {
+        const n = await Sincro.recuperar();
+        pantallaAjustes();
+        mostrarAviso(n ? `Recuperados ${n} entrenamiento${n === 1 ? "" : "s"}.` : "No faltaba nada: el móvil ya estaba al día.");
+      } catch (e) {
+        mostrarPista(`No se ha podido recuperar: ${e.message}`);
+      }
+    });
+  }
+
+  raiz.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-accion]");
+    if (!b) return;
+    switch (b.dataset.accion) {
+      case "ajustes": confirmarReinicio = false; pantallaAjustes(); break;
+      case "sync-guardar": syncGuardar(b); break;
+      case "sync-ahora":
+        conBoton(b, "Sincronizando…", async () => {
+          const ok = await Sincro.enviar();
+          refrescarSync();
+          mostrarAviso(ok ? "Sincronizado." : "No se ha podido sincronizar. Se reintentará con cobertura.");
+        });
+        break;
+      case "sync-recuperar": syncRecuperar(b); break;
+      case "sync-desconectar":
+        Sincro.desconectar();
+        pantallaAjustes();
+        mostrarAviso("Desconectado. Los datos siguen en el móvil y en la hoja.");
+        break;
+    }
+  });
+
+  // Reintentos automáticos: al abrir, al recuperar cobertura y al volver a la app
+  window.addEventListener("online", sincronizar);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizar(); });
+
   /* ---------------- App instalable y sin conexión ---------------- */
 
   function mostrarActualizacion(sw) {
@@ -1259,5 +1405,7 @@
 
   try { registrarServiceWorker(); } catch (e) { /* entornos sin soporte */ }
 
+  Sincro.asegurarIds();
   pantallaInicio();
+  sincronizar();
 })();
